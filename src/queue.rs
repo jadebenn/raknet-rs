@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use tracing::debug;
 
 use crate::{
-    util::MsgNumGenerator, AckList, BitStreamWrite, InternalPacket, PacketReliability, RakNetTime,
+    util::MsgNumGenerator, AckList, BitStreamWrite, InternalPacket, Ordering, OrderingChannel, PacketReliability, RakNetTime
 };
 
 #[derive(Default)]
@@ -54,11 +54,26 @@ impl Queue {
                 data_bit_size,
                 payload.data()
             );
+            // TODO: FIX ORDERING
+            let ordering = if matches!(
+                reliability,
+                PacketReliability::ReliableOrdered
+                    | PacketReliability::ReliableSequenced
+                    | PacketReliability::UnreliableSequenced
+            ) {
+                // ordering channel encoded in 5 bits (from 0 to 31)
+                Some(Ordering {
+                    channel: OrderingChannel(0),
+                    index: 0,
+                })
+            } else {
+                None
+            };
             let internal_packet = InternalPacket {
                 time,
                 msg_num,
                 reliability,
-                ordering: None,
+                ordering,
                 is_split_packet: false,
                 data_bit_size,
                 data: payload.data(),

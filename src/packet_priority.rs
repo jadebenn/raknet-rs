@@ -26,7 +26,7 @@ pub enum PacketPriority {
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[repr(transparent)]
-pub struct OrderingChannel(u8);
+pub struct OrderingChannel(pub u8);
 
 /// These enumerations are used to describe how packets are delivered.
 /// \note  Note to self: I write this with 3 bits in the stream.  If I add more remember to change that
